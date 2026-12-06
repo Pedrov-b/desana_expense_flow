@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c2941">
+    <title>Transações | ExpenseFlow</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <script type="module" src="/js/transactions.js"></script>
+</head>
+<body data-page="transactions">
+    <a class="skip" href="#main">Ir para o conteúdo</a>
+    <aside class="sidebar">
+        <a class="brand" href="/"><span aria-hidden="true" class="brand-mark">↗</span>Expense<span>Flow</span></a>
+        <nav aria-label="Menu principal">
+            <a href="/"><span aria-hidden="true">◫</span>Visão geral</a>
+            <a href="/transactions.html" aria-current="page"><span aria-hidden="true">⇄</span>Transações</a>
+            <a href="/accounts.html"><span aria-hidden="true">▤</span>Contas</a>
+            <a href="/categories.html"><span aria-hidden="true">◇</span>Categorias</a>
+        </nav>
+        <a class="api-link" href="/docs">Documentação da API <span aria-hidden="true">↗</span></a>
+    </aside>
+    <main id="main" tabindex="-1">
+        <header class="page-heading">
+            <div><h1>Transações</h1><p>Registre e encontre receitas e despesas.</p></div>
+            <button type="button" class="button" id="create">+ Nova transação</button>
+        </header>
+        <div id="status" class="feedback" role="status" hidden></div>
+        <section class="panel" aria-labelledby="transactions-title">
+            <header class="panel-heading"><h2 id="transactions-title">Lançamentos</h2></header>
+            <form id="filters" class="filters">
+                <label>Tipo<select name="type"><option value="">Todos</option><option value="INCOME">Receita</option><option value="EXPENSE">Despesa</option></select></label>
+                <label>Conta<select name="accountId"><option value="">Todas</option></select></label>
+                <label>Categoria<select name="categoryId"><option value="">Todas</option></select></label>
+                <label>De<input type="date" name="from" min="0001-01-01" max="9999-12-31"></label>
+                <label>Até<input type="date" name="to" min="0001-01-01" max="9999-12-31"></label>
+                <div class="filter-actions">
+                    <button class="button secondary" type="submit">Filtrar</button>
+                    <button class="button quiet" id="clear-filters" type="button">Limpar</button>
+                </div>
+            </form>
+            <div class="table-scroll"><table id="transactions-table" hidden>
+                <thead><tr><th scope="col">Categoria</th><th scope="col">Conta</th><th scope="col">Data</th><th scope="col">Valor</th><th scope="col">Ações</th></tr></thead>
+                <tbody></tbody>
+            </table></div>
+            <p id="empty" class="empty" hidden></p>
+            <div class="pagination" id="pagination" hidden>
+                <span id="page-summary"></span>
+                <button class="button secondary" id="previous" type="button">Anterior</button>
+                <button class="button secondary" id="next" type="button">Próxima</button>
+            </div>
+        </section>
+        <dialog id="editor" aria-labelledby="editor-title">
+            <form id="editor-form">
+                <header><h2 id="editor-title"></h2><button type="button" id="close-editor" class="button quiet" aria-label="Fechar">×</button></header>
+                <p id="form-error" class="feedback" role="alert" hidden></p>
+                <div class="form-fields">
+                    <label>Tipo<select name="type" required><option value="INCOME">Receita</option><option value="EXPENSE">Despesa</option></select><small class="field-error" data-field="type"></small></label>
+                    <label>Valor (R$)<input name="amount" inputmode="decimal" placeholder="0,00" maxlength="15" required><small class="field-error" data-field="amount"></small></label>
+                    <label>Conta<select name="accountId" required></select><small class="field-error" data-field="accountId"></small></label>
+                    <label>Categoria<select name="categoryId" required></select><small class="field-error" data-field="categoryId"></small></label>
+                    <label>Data<input type="date" name="date" min="0001-01-01" max="9999-12-31" required><small class="field-error" data-field="date"></small></label>
+                    <label class="span-all">Nota <span class="optional">(opcional)</span><textarea name="note" maxlength="500" rows="3"></textarea><small class="field-error" data-field="note"></small></label>
+                </div>
+                <footer>
+                    <button type="button" id="cancel-editor" class="button secondary">Cancelar</button>
+                    <button type="submit" class="button">Salvar transação</button>
+                </footer>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>

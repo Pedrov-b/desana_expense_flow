@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c2941">
+    <title>Contas | ExpenseFlow</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <script type="module" src="/js/directory.js"></script>
+</head>
+<body data-page="accounts">
+    <a class="skip" href="#main">Ir para o conteúdo</a>
+    <aside class="sidebar">
+        <a class="brand" href="/"><span aria-hidden="true" class="brand-mark">↗</span>Expense<span>Flow</span></a>
+        <nav aria-label="Menu principal">
+            <a href="/"><span aria-hidden="true">◫</span>Visão geral</a>
+            <a href="/transactions.html"><span aria-hidden="true">⇄</span>Transações</a>
+            <a href="/accounts.html" aria-current="page"><span aria-hidden="true">▤</span>Contas</a>
+            <a href="/categories.html"><span aria-hidden="true">◇</span>Categorias</a>
+        </nav>
+        <a class="api-link" href="/docs">Documentação da API <span aria-hidden="true">↗</span></a>
+    </aside>
+    <main id="main" tabindex="-1">
+        <header class="page-heading">
+            <div><h1>Contas</h1><p>Gerencie suas contas e acompanhe os saldos.</p></div>
+            <button type="button" class="button" id="create">+ Nova conta</button>
+        </header>
+        <div id="status" class="feedback" role="status" hidden></div>
+        <section class="panel" aria-labelledby="directory-title">
+            <header class="panel-heading"><h2 id="directory-title">Suas contas</h2></header>
+            <div class="table-scroll"><table id="directory-table" hidden>
+                <thead><tr><th scope="col">Conta</th><th scope="col">Tipo</th><th scope="col">Saldo atual</th><th scope="col">Ações</th></tr></thead>
+                <tbody></tbody>
+            </table></div>
+            <p id="empty" class="empty" hidden></p>
+        </section>
+        <dialog id="editor" aria-labelledby="editor-title">
+            <form id="editor-form">
+                <header><h2 id="editor-title"></h2><button type="button" id="close-editor" class="button quiet" aria-label="Fechar">×</button></header>
+                <p id="form-error" class="feedback" role="alert" hidden></p>
+                <div class="form-fields">
+                    <label>Nome<input name="name" maxlength="100" required><small class="field-error" data-field="name"></small></label>
+                    <label>Tipo<select name="type" required><option value="CASH">Dinheiro</option><option value="BANK">Banco</option><option value="SAVINGS">Poupança</option><option value="OTHER">Outro</option></select><small class="field-error" data-field="type"></small></label>
+                    <label>Ícone<input name="icon" list="icon-options" maxlength="24" required><datalist id="icon-options"><option value="💵"></option><option value="🏦"></option><option value="💰"></option><option value="💳"></option><option value="🛒"></option><option value="🚗"></option><option value="💼"></option><option value="📚"></option><option value="🏥"></option><option value="📦"></option><option value="✨"></option><option value="🍔"></option></datalist><small class="field-error" data-field="icon"></small></label>
+                    <label>Cor<input type="color" name="color" value="#4f61c9" required><small class="field-error" data-field="color"></small></label>
+                    <label id="opening-field">Saldo inicial (R$)<input name="openingBalance" value="0,00" maxlength="16" inputmode="decimal"><small class="field-error" data-field="openingBalance"></small></label>
+                </div>
+                <footer>
+                    <button type="button" id="cancel-editor" class="button secondary">Cancelar</button>
+                    <button type="submit" class="button">Salvar conta</button>
+                </footer>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>

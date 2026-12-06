@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c2941">
+    <title>Visão geral | ExpenseFlow</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body data-page="index">
+    <a class="skip" href="#main">Ir para o conteúdo</a>
+    <aside class="sidebar">
+        <a class="brand" href="/"><span aria-hidden="true" class="brand-mark">↗</span>Expense<span>Flow</span></a>
+        <nav aria-label="Menu principal">
+            <a href="/" aria-current="page"><span aria-hidden="true">◫</span>Visão geral</a>
+            <a href="/transactions.html"><span aria-hidden="true">⇄</span>Transações</a>
+            <a href="/accounts.html"><span aria-hidden="true">▤</span>Contas</a>
+            <a href="/categories.html"><span aria-hidden="true">◇</span>Categorias</a>
+        </nav>
+        <a class="api-link" href="/docs">Documentação da API <span aria-hidden="true">↗</span></a>
+    </aside>
+    <main id="main" tabindex="-1">
+        <header class="page-heading">
+            <div><h1>Visão geral</h1><p>Acompanhe seus saldos e lançamentos.</p></div>
+            <label class="period">Mês de referência<input id="month" type="month" min="0001-01" max="9999-12"></label>
+        </header>
+        <div id="status" class="feedback" role="status" hidden></div>
+        <section class="metrics" aria-label="Resumo financeiro">
+            <article class="metric balance"><span class="metric-icon" aria-hidden="true">▤</span><p>Saldo total</p><strong id="total-balance">—</strong></article>
+            <article class="metric"><span class="metric-icon income" aria-hidden="true">↗</span><p>Receitas do mês</p><strong id="monthly-income">—</strong></article>
+            <article class="metric"><span class="metric-icon expense" aria-hidden="true">↘</span><p>Despesas do mês</p><strong id="monthly-expense">—</strong></article>
+        </section>
+        <section class="panel" aria-labelledby="recent-title">
+            <header class="panel-heading"><h2 id="recent-title">Transações recentes</h2><a href="/transactions.html">Ver transações <span aria-hidden="true">→</span></a></header>
+            <div class="table-scroll"><table id="recent-table" hidden>
+                <thead><tr><th scope="col">Categoria</th><th scope="col">Conta</th><th scope="col">Data</th><th scope="col">Valor</th></tr></thead>
+                <tbody></tbody>
+            </table></div>
+            <p id="empty" class="empty" hidden></p>
+        </section>
+    </main>
+</body>
+</html>

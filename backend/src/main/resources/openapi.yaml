@@ -1,0 +1,823 @@
+openapi: "3.0.3"
+info:
+  title: "ExpenseFlow API"
+  version: "1.0.0"
+  description: "API financeira local do ExpenseFlow. A interface web usa os mesmos recursos HTTP."
+servers:
+  -
+    url: "/"
+paths:
+  "/health":
+    get:
+      summary: "Verificar prontidão"
+      responses:
+        "200":
+          description: "Serviço pronto."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required: ["status"]
+                properties:
+                  status:
+                    type: "string"
+                    enum: ["ok"]
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  "/api/v1/accounts":
+    get:
+      tags: ["contas"]
+      summary: "Listar contas"
+      responses:
+        "200":
+          description: "Resultados."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Accounts"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    post:
+      tags: ["contas"]
+      summary: "Criar conta"
+      responses:
+        "201":
+          description: "Recurso criado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Account"
+          headers:
+            Location:
+              description: "Caminho relativo do recurso criado."
+              schema:
+                type: "string"
+                format: "uri-reference"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/AccountInput"
+  "/api/v1/accounts/{id}":
+    parameters:
+      -
+        $ref: "#/components/parameters/Id"
+    get:
+      tags: ["contas"]
+      summary: "Consultar conta"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    patch:
+      tags: ["contas"]
+      summary: "Editar conta"
+      responses:
+        "200":
+          description: "Recurso atualizado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Account"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/AccountPatch"
+    delete:
+      tags: ["contas"]
+      summary: "Excluir conta"
+      responses:
+        "204":
+          description: "Recurso excluído."
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  "/api/v1/categories":
+    get:
+      tags: ["categorias"]
+      summary: "Listar categorias"
+      responses:
+        "200":
+          description: "Resultados."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Categories"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      parameters:
+        -
+          $ref: "#/components/parameters/Type"
+    post:
+      tags: ["categorias"]
+      summary: "Criar categoria"
+      responses:
+        "201":
+          description: "Recurso criado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Category"
+          headers:
+            Location:
+              description: "Caminho relativo do recurso criado."
+              schema:
+                type: "string"
+                format: "uri-reference"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+  "/api/v1/categories/{id}":
+    parameters:
+      -
+        $ref: "#/components/parameters/Id"
+    get:
+      tags: ["categorias"]
+      summary: "Consultar categoria"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    patch:
+      tags: ["categorias"]
+      summary: "Editar categoria"
+      responses:
+        "200":
+          description: "Recurso atualizado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/CategoryPatch"
+    delete:
+      tags: ["categorias"]
+      summary: "Excluir categoria"
+      responses:
+        "204":
+          description: "Recurso excluído."
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  "/api/v1/transactions":
+    get:
+      tags: ["transações"]
+      summary: "Listar transações"
+      responses:
+        "200":
+          description: "Resultados."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/TransactionPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      parameters:
+        -
+          $ref: "#/components/parameters/Type"
+        -
+          $ref: "#/components/parameters/AccountId"
+        -
+          $ref: "#/components/parameters/CategoryId"
+        -
+          $ref: "#/components/parameters/From"
+        -
+          $ref: "#/components/parameters/To"
+        -
+          $ref: "#/components/parameters/Limit"
+        -
+          $ref: "#/components/parameters/Offset"
+    post:
+      tags: ["transações"]
+      summary: "Criar transação"
+      responses:
+        "201":
+          description: "Recurso criado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Transaction"
+          headers:
+            Location:
+              description: "Caminho relativo do recurso criado."
+              schema:
+                type: "string"
+                format: "uri-reference"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+            example:
+              amount: "50.00"
+              type: "INCOME"
+              accountId: 1
+              categoryId: 10
+              date: "2026-12-06"
+              note: "Receita adicional"
+  "/api/v1/transactions/{id}":
+    parameters:
+      -
+        $ref: "#/components/parameters/Id"
+    get:
+      tags: ["transações"]
+      summary: "Consultar transação"
+      responses:
+        "200":
+          description: "Recurso encontrado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+    put:
+      tags: ["transações"]
+      summary: "Editar transação"
+      responses:
+        "200":
+          description: "Recurso atualizado."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/InternalError"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+            example:
+              amount: "50.00"
+              type: "INCOME"
+              accountId: 1
+              categoryId: 10
+              date: "2026-12-06"
+              note: "Receita adicional"
+    delete:
+      tags: ["transações"]
+      summary: "Excluir transação"
+      responses:
+        "204":
+          description: "Recurso excluído."
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  "/api/v1/dashboard":
+    get:
+      tags: ["dashboard"]
+      summary: "Consultar resumo financeiro"
+      parameters:
+        -
+          name: "month"
+          in: "query"
+          schema:
+            type: "string"
+            pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            example: "2026-12"
+          description: "Mês financeiro. Quando omitido, usa o mês atual no fuso do servidor. O saldo geral e os lançamentos recentes independem do filtro."
+      responses:
+        "200":
+          description: "Resumo financeiro."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  "/openapi.yaml":
+    get:
+      summary: "Consultar especificação OpenAPI"
+      responses:
+        "200":
+          description: "Especificação OpenAPI em YAML."
+          content:
+            "application/yaml":
+              schema:
+                type: "string"
+  "/docs":
+    get:
+      summary: "Abrir Swagger UI"
+      responses:
+        "200":
+          description: "Documentação interativa."
+          content:
+            "text/html":
+              schema:
+                type: "string"
+components:
+  schemas:
+    AccountType:
+      type: "string"
+      enum: ["CASH","BANK","SAVINGS","OTHER"]
+    TransactionType:
+      type: "string"
+      enum: ["INCOME","EXPENSE"]
+    Money:
+      type: "string"
+      pattern: "^-?[0-9]+\\.[0-9]{2}$"
+      example: "50.00"
+    Account:
+      type: "object"
+      required: ["id","isDefault","createdAt","updatedAt","name","type","icon","color","openingBalance","balance"]
+      properties:
+        id:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        isDefault:
+          type: "boolean"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: "#/components/schemas/AccountType"
+        icon:
+          type: "string"
+          minLength: 1
+          maxLength: 24
+          example: "💰"
+        color:
+          type: "string"
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#2ECC71"
+        openingBalance:
+          $ref: "#/components/schemas/Money"
+        balance:
+          $ref: "#/components/schemas/Money"
+    Category:
+      type: "object"
+      required: ["id","isDefault","createdAt","updatedAt","name","type","icon","color"]
+      properties:
+        id:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        isDefault:
+          type: "boolean"
+        createdAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        icon:
+          type: "string"
+          minLength: 1
+          maxLength: 24
+          example: "💰"
+        color:
+          type: "string"
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#2ECC71"
+    Transaction:
+      type: "object"
+      required: ["id","amount","type","accountId","categoryId","date","note","createdAt","updatedAt"]
+      properties:
+        id:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        amount:
+          $ref: "#/components/schemas/Money"
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        accountId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        categoryId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        date:
+          type: "string"
+          format: "date"
+        note:
+          type: "string"
+          nullable: true
+          maxLength: 500
+        createdAt:
+          type: "string"
+          format: "date-time"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+    AccountInput:
+      type: "object"
+      required: ["name","type","icon","color"]
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: "#/components/schemas/AccountType"
+        icon:
+          type: "string"
+          minLength: 1
+          maxLength: 24
+          example: "💰"
+        color:
+          type: "string"
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#2ECC71"
+        openingBalance:
+          type: "string"
+          pattern: "^-?[0-9]{1,12}(\\.[0-9]{1,2})?$"
+          default: "0.00"
+          description: "Saldo inicial em BRL entre -999999999999.99 e 999999999999.99."
+      additionalProperties: false
+    CategoryInput:
+      type: "object"
+      required: ["name","type","icon","color"]
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        icon:
+          type: "string"
+          minLength: 1
+          maxLength: 24
+          example: "💰"
+        color:
+          type: "string"
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#2ECC71"
+      additionalProperties: false
+    AccountPatch:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: "#/components/schemas/AccountType"
+        icon:
+          type: "string"
+          minLength: 1
+          maxLength: 24
+          example: "💰"
+        color:
+          type: "string"
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#2ECC71"
+      additionalProperties: false
+    CategoryPatch:
+      type: "object"
+      properties:
+        name:
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        icon:
+          type: "string"
+          minLength: 1
+          maxLength: 24
+          example: "💰"
+        color:
+          type: "string"
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#2ECC71"
+      additionalProperties: false
+    TransactionInput:
+      type: "object"
+      required: ["amount","type","accountId","categoryId","date"]
+      properties:
+        amount:
+          type: "string"
+          description: "Valor positivo de até 999999999999.99 em BRL, com até duas casas decimais."
+          pattern: "^[0-9]{1,12}(\\.[0-9]{1,2})?$"
+          example: "50.00"
+        type:
+          $ref: "#/components/schemas/TransactionType"
+        accountId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        categoryId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        date:
+          type: "string"
+          format: "date"
+        note:
+          type: "string"
+          nullable: true
+          maxLength: 500
+      additionalProperties: false
+    Accounts:
+      type: "object"
+      required: ["items"]
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Account"
+    Categories:
+      type: "object"
+      required: ["items"]
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Category"
+    TransactionPage:
+      type: "object"
+      required: ["items","total","limit","offset"]
+      properties:
+        items:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: "integer"
+          format: "int64"
+          minimum: 0
+        limit:
+          type: "integer"
+        offset:
+          type: "integer"
+    Dashboard:
+      type: "object"
+      required: ["month","currency","totalBalance","monthlyIncome","monthlyExpense","recentTransactions"]
+      properties:
+        month:
+          type: "string"
+          pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$"
+          example: "2026-12"
+        currency:
+          type: "string"
+          enum: ["BRL"]
+        totalBalance:
+          $ref: "#/components/schemas/Money"
+        monthlyIncome:
+          $ref: "#/components/schemas/Money"
+        monthlyExpense:
+          $ref: "#/components/schemas/Money"
+        recentTransactions:
+          type: "array"
+          maxItems: 10
+          items:
+            $ref: "#/components/schemas/Transaction"
+    Error:
+      type: "object"
+      required: ["code","message","fieldErrors"]
+      properties:
+        code:
+          type: "string"
+        message:
+          type: "string"
+        fieldErrors:
+          type: "object"
+          additionalProperties:
+            type: "string"
+  responses:
+    BadRequest:
+      description: "JSON malformado, campo inválido ou vínculo informado inválido."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: "VALIDATION_ERROR"
+            message: "Dados inválidos."
+            fieldErrors:
+              amount: "Informe um valor positivo."
+    NotFound:
+      description: "Recurso não encontrado."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: "Operação incompatível com o estado atual."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+    PayloadTooLarge:
+      description: "Corpo JSON maior que 64 KiB."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+    UnsupportedMediaType:
+      description: "Use application/json."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalError:
+      description: "Falha interna."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unavailable:
+      description: "Banco de dados indisponível."
+      content:
+        "application/json":
+          schema:
+            $ref: "#/components/schemas/Error"
+  parameters:
+    Id:
+      name: "id"
+      in: "path"
+      required: true
+      schema:
+        type: "integer"
+        format: "int64"
+        minimum: 1
+    Type:
+      name: "type"
+      in: "query"
+      schema:
+        $ref: "#/components/schemas/TransactionType"
+      description: "Filtrar pelo tipo."
+    AccountId:
+      name: "accountId"
+      in: "query"
+      schema:
+        type: "integer"
+        format: "int64"
+        minimum: 1
+      description: "Filtrar por conta."
+    CategoryId:
+      name: "categoryId"
+      in: "query"
+      schema:
+        type: "integer"
+        format: "int64"
+        minimum: 1
+      description: "Filtrar por categoria."
+    From:
+      name: "from"
+      in: "query"
+      schema:
+        type: "string"
+        format: "date"
+      description: "Primeiro dia inclusive."
+    To:
+      name: "to"
+      in: "query"
+      schema:
+        type: "string"
+        format: "date"
+      description: "Último dia inclusive."
+    Limit:
+      name: "limit"
+      in: "query"
+      schema:
+        type: "integer"
+        minimum: 1
+        maximum: 100
+        default: 50
+      description: "Itens por página."
+    Offset:
+      name: "offset"
+      in: "query"
+      schema:
+        type: "integer"
+        minimum: 0
+        maximum: 2147483647
+        default: 0
+      description: "Registros anteriores à página."
