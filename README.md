@@ -1,3 +1,5 @@
+[![Playwright Tests](https://github.com/Pedrov-b/desana_expense_flow/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/Pedrov-b/desana_expense_flow/actions/workflows/playwright.yml)
+
 # Entrega Única — Testes Funcionais Automatizados
 
 Este repositório contém o ExpenseFlow, um sistema de controle financeiro com versão web e API REST. Esta documentação reúne as instruções e os artefatos dos testes funcionais automatizados da entrega.
@@ -73,20 +75,20 @@ A suíte deve cobrir pelo menos cinco operações, verificar status e corpo das 
 
 Após executar cada suíte conforme estas instruções, registre a data, o comando e o resumo dos resultados. Inclua nos diretórios indicados os relatórios ou capturas que mostrem o resultado de cada teste.
 
-| Suíte | Data | Resultado (aprovados/falhos/ignorados) | Evidência |
-| :--- | :--- | :--- | :--- |
-| UI | [PREENCHER] | [PREENCHER] | `tests/reports/ui/[PREENCHER]` |
-| API | [PREENCHER] | [PREENCHER] | `tests/reports/api/[PREENCHER]` |
+| Suíte | Data        | Resultado (aprovados/falhos/ignorados) | Evidência                       |
+| :---- | :---------- | :------------------------------------- | :------------------------------ |
+| UI    | [PREENCHER] | [PREENCHER]                            | `tests/reports/ui/[PREENCHER]`  |
+| API   | [PREENCHER] | [PREENCHER]                            | `tests/reports/api/[PREENCHER]` |
 
 ## Organização dos arquivos
 
-| Caminho | Conteúdo |
-| :--- | :--- |
-| `tests/ui/` | Código dos testes da interface. |
-| `tests/api/` | Código dos testes da API. |
+| Caminho                                                          | Conteúdo                                                                     |
+| :--------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| `tests/ui/`                                                      | Código dos testes da interface.                                              |
+| `tests/api/`                                                     | Código dos testes da API.                                                    |
 | [`tests/docs/rastreabilidade.md`](tests/docs/rastreabilidade.md) | Relação entre testes automatizados, casos manuais da Entrega 1 e requisitos. |
-| `tests/reports/ui/` | Relatórios ou evidências dos testes de interface. |
-| `tests/reports/api/` | Relatórios ou evidências dos testes de API. |
+| `tests/reports/ui/`                                              | Relatórios ou evidências dos testes de interface.                            |
+| `tests/reports/api/`                                             | Relatórios ou evidências dos testes de API.                                  |
 
 A tabela de rastreabilidade atual inclui os cenários e resultados esperados da entrega. Revise-a quando os testes forem implementados para confirmar que os identificadores e a cobertura correspondem às suítes finais.
 
