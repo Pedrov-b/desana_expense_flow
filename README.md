@@ -37,23 +37,29 @@ A URL base padrão é `http://127.0.0.1:8080`.
 
 ## Testes automatizados
 
-> **Estado atual:** substituir os campos `[PREENCHER]` após a integração das suítes. Enquanto houver campos pendentes, os comandos de teste desta seção não estão prontos para execução.
+Os testes de interface estão implementados. A seção de API e a tabela de resultados ainda aguardam o registro da respectiva execução.
 
 ### Interface (UI)
 
-A suíte deve cobrir pelo menos três fluxos funcionais críticos.
+- Ferramenta: **Playwright Test 1.65.2** (`@playwright/test`).
+- Pré-requisitos adicionais: **Node.js e npm**.
+- Instalação das dependências, na raiz do repositório: `npm ci`.
+- Instalação dos navegadores: `npx playwright install` (Windows PowerShell: `npx.cmd playwright install`).
+- Execução de toda a suíte: `npx playwright test` (Windows PowerShell: `npx.cmd playwright test`).
+- Execução de um arquivo específico: `npx playwright test tests/ui/01-income.spec.js` (no PowerShell, use `npx.cmd`).
 
-- Ferramenta e versão: **[PREENCHER — Pessoa 1]**
-- Pré-requisitos adicionais: **[PREENCHER]**
-- Instalação das dependências: **[PREENCHER — comando]**
-- Comando de execução, a partir da raiz do repositório:
+O Playwright inicia o backend automaticamente com o Gradle quando a porta 8080 está livre. Se o backend já estiver em execução, ele é reutilizado. Os testes rodam em Chromium, Firefox e WebKit com `workers: 1`, pois os três projetos compartilham o mesmo banco SQLite. A configuração está em [`playwright.config.js`](playwright.config.js).
 
-```text
-[PREENCHER — comando da suíte de UI]
-```
+| Teste | Arquivo | Fluxo |
+| :--- | :--- | :--- |
+| UI-01 / CT01 | [`01-income.spec.js`](tests/ui/01-income.spec.js) | Cadastrar receita e conferir saldo. |
+| UI-02 / CT02 | [`02-expense.spec.js`](tests/ui/02-expense.spec.js) | Cadastrar despesa e conferir listagem. |
+| UI-03 / CT03 | [`03-delete.spec.js`](tests/ui/03-delete.spec.js) | Excluir despesa e restaurar saldo da conta. |
+| UI-04 / CT04 | [`04-invalid-amount.spec.js`](tests/ui/04-invalid-amount.spec.js) | Bloquear valor vazio e zero em casos separados. |
+| UI-05 / CT12a | [`05-category-filter.spec.js`](tests/ui/05-category-filter.spec.js) | Mostrar apenas categorias de receita para `INCOME`. |
+| UI-06 / CT12b | [`06-missing-links.spec.js`](tests/ui/06-missing-links.spec.js) | Bloquear transação sem conta e categoria. |
 
-- Fluxos cobertos e identificadores dos testes: **[PREENCHER]**
-- Relatório ou evidência gerada em: `tests/reports/ui/` — **[PREENCHER nome e formato]**
+O relatório HTML é gerado em `tests/reports/ui/index.html`; capturas de falhas ficam em `test-results/`. Os testes de cadastro gravam dados no banco local em `server-data/expenseflow.db`. Para uma execução com banco novo, pare o backend, remova esse arquivo e execute a suíte; as migrações recriarão as contas e categorias padrão.
 
 ### API
 
@@ -94,10 +100,11 @@ A tabela de rastreabilidade atual inclui os cenários e resultados esperados da 
 
 ## Itens extras
 
-Liste os itens opcionais entregues e a localização de suas evidências. Se nenhum extra for entregue, informe isso explicitamente.
-
-- Itens extras: **[PREENCHER]**
-- Evidências e localização: **[PREENCHER]**
+- Item extra: Pipeline de CI/CD
+- Evidência exigida: GitHub Actions ou similar executando as suítes a cada push ou PR, com badge de status no README
+- Localização das evidências:
+  - Arquivo de configuração de pipeline sobre testes de UI: [`.github\workflows\playwright.yml`](.github\workflows\playwright.yml)
+  - Badge de status correspondente: [![Playwright Tests](https://github.com/Pedrov-b/desana_expense_flow/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/Pedrov-b/desana_expense_flow/actions/workflows/playwright.yml)
 
 ## Entrega
 
