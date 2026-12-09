@@ -1,6 +1,6 @@
 [![Playwright Tests](https://github.com/Pedrov-b/desana_expense_flow/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/Pedrov-b/desana_expense_flow/actions/workflows/playwright.yml)
 
-# Entrega Única — Testes Funcionais Automatizados
+# Entrega 2 — Testes Funcionais Automatizados
 
 Este repositório contém o ExpenseFlow, um sistema de controle financeiro com versão web e API REST. Esta documentação reúne as instruções e os artefatos dos testes funcionais automatizados da entrega.
 
@@ -85,7 +85,7 @@ Após executar cada suíte conforme estas instruções, registre a data, o coman
 
 | Suíte | Data        | Resultado (aprovados/falhos/ignorados) | Evidência                       |
 | :---- | :---------- | :------------------------------------- | :------------------------------ |
-| UI    | [PREENCHER] | [PREENCHER]                            | `tests/reports/ui/[PREENCHER]`  |
+| UI    | 09/12/2026 | 21 aprovados / 0 falhos / 0 ignorados | `tests/reports/ui/index.html` |
 | API   | 09/12/2026  | 17 aprovados / 0 falhos / 0 ignorados  | `tests/reports/api/report.html` |
 
 ## Organização dos arquivos
@@ -98,7 +98,7 @@ Após executar cada suíte conforme estas instruções, registre a data, o coman
 | `tests/reports/ui/`                                              | Relatórios ou evidências dos testes de interface.                            |
 | `tests/reports/api/`                                             | Relatórios ou evidências dos testes de API.                                  |
 
-A tabela de rastreabilidade atual inclui os cenários e resultados esperados da entrega. Revise-a quando os testes forem implementados para confirmar que os identificadores e a cobertura correspondem às suítes finais.
+A tabela de rastreabilidade lista os 13 cenários e resultados esperados. Os arquivos das suítes estão em `tests/ui/` e `tests/api/`; confira os identificadores e a cobertura ao revisar futuras alterações.
 
 ## Itens extras
 
@@ -113,3 +113,4 @@ A tabela de rastreabilidade atual inclui os cenários e resultados esperados da 
 - Repositório Git acessível ao professor, por link público ou convite.
 - Suítes de UI e API executáveis seguindo as instruções deste arquivo, sem etapas manuais não documentadas.
 - Tabela de rastreabilidade e evidências de execução incluídas no repositório.
+- Pipeline de CI/CD **(Extra)**

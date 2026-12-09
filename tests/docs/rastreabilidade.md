@@ -48,5 +48,5 @@ Esta tabela relaciona os testes automatizados planejados aos casos de teste manu
 ## Observações
 
 - Os 13 cenários estão mapeados para casos manuais CT01–CT12b e requisitos RF-01–RF-05, conforme os dados fornecidos.
-- A matriz documenta a cobertura planejada. Ela não comprova que os testes automatizados já foram implementados ou executados.
+- As suítes estão implementadas: seis fluxos de UI e sete cenários de API. O relatório de UI registra 21 testes aprovados, sem falhas ou ignorados, em Chromium, Firefox e WebKit. O relatório de API registra 17 requisições e 41 asserções sem falhas.
 - “Hoje” e “ontem” devem ser calculados pela suíte no momento da execução para evitar datas fixas e testes frágeis.
