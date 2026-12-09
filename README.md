@@ -102,7 +102,9 @@ A tabela de rastreabilidade lista os 13 cenários e resultados esperados. Os arq
 
 ## Itens extras
 
-- Item extra: Pipeline de CI/CD
+- Mocks/stubs — [API simulada usada nos testes de UI](tests/ui/mock-api.js)
+- Pipeline de CI/CD
+- Relatório de qualidade — [relatorio-qualidade.md](tests/docs/relatorio-qualidade.md)
 - Evidência exigida: GitHub Actions ou similar executando as suítes a cada push ou PR, com badge de status no README
 - Localização das evidências:
   - Arquivo de configuração de pipeline sobre testes de UI: [`.github\workflows\playwright.yml`](.github\workflows\playwright.yml)
@@ -113,4 +115,6 @@ A tabela de rastreabilidade lista os 13 cenários e resultados esperados. Os arq
 - Repositório Git acessível ao professor, por link público ou convite.
 - Suítes de UI e API executáveis seguindo as instruções deste arquivo, sem etapas manuais não documentadas.
 - Tabela de rastreabilidade e evidências de execução incluídas no repositório.
+- Mocks/stubs **(Extra)**
 - Pipeline de CI/CD **(Extra)**
+- Relatório de Qualidade **(Extra)**
