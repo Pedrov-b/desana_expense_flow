@@ -1,12 +1,10 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./mock-api.js";
 
 // Entrada: Preparar Salary e Freelance como receitas e Food & Dining como despesa.
 // Selecionar INCOME e abrir o seletor de categoria.
 // Resultado esperado: Apenas categorias de receita ficam disponíveis.
-test("UI-05/CT12a - Filtrar categorias por tipo", async ({ page, request }) => {
-  const resposta = await request.get("/api/v1/categories");
-  expect(resposta.ok()).toBeTruthy();
-  const { items: categorias } = await resposta.json();
+test("UI-05/CT12a - Filtrar categorias por tipo", async ({ page, mockApi }) => {
+  const categorias = mockApi.categories;
 
   const receitas = categorias.filter(categoria => categoria.type === "INCOME");
   const despesas = categorias.filter(categoria => categoria.type === "EXPENSE");

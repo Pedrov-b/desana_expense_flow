@@ -8,8 +8,6 @@ export default defineConfig({
 
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // Os projetos compartilham o mesmo banco SQLite do backend.
-  workers: 1,
 
   reporter: [
     ["list"],
@@ -41,12 +39,9 @@ export default defineConfig({
   ],
 
   webServer: {
-    command:
-      process.platform === "win32"
-        ? ".\\gradlew.bat -PwebOnly :backend:run"
-        : "./gradlew -PwebOnly :backend:run",
+    command: "node tests/ui/static-server.cjs",
     url: "http://127.0.0.1:8080",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 120000,
     stdout: "pipe",
     stderr: "pipe",

@@ -48,7 +48,7 @@ Os testes de interface estão implementados. A seção de API e a tabela de resu
 - Execução de toda a suíte: `npx playwright test` (Windows PowerShell: `npx.cmd playwright test`).
 - Execução de um arquivo específico: `npx playwright test tests/ui/01-income.spec.js` (no PowerShell, use `npx.cmd`).
 
-O Playwright inicia o backend automaticamente com o Gradle quando a porta 8080 está livre. Se o backend já estiver em execução, ele é reutilizado. Os testes rodam em Chromium, Firefox e WebKit com `workers: 1`, pois os três projetos compartilham o mesmo banco SQLite. A configuração está em [`playwright.config.js`](playwright.config.js).
+O Playwright inicia um servidor estático Node.js na porta 8080. A API é simulada em [`tests/ui/mock-api.js`](tests/ui/mock-api.js), com dados independentes para cada teste. A suíte roda em Chromium, Firefox e WebKit sem iniciar o backend ou usar SQLite. A configuração está em [`playwright.config.js`](playwright.config.js).
 
 | Teste | Arquivo | Fluxo |
 | :--- | :--- | :--- |
@@ -59,7 +59,7 @@ O Playwright inicia o backend automaticamente com o Gradle quando a porta 8080 e
 | UI-05 / CT12a | [`05-category-filter.spec.js`](tests/ui/05-category-filter.spec.js) | Mostrar apenas categorias de receita para `INCOME`. |
 | UI-06 / CT12b | [`06-missing-links.spec.js`](tests/ui/06-missing-links.spec.js) | Bloquear transação sem conta e categoria. |
 
-O relatório HTML é gerado em `tests/reports/ui/index.html`; capturas de falhas ficam em `test-results/`. Os testes de cadastro gravam dados no banco local em `server-data/expenseflow.db`. Para uma execução com banco novo, pare o backend, remova esse arquivo e execute a suíte; as migrações recriarão as contas e categorias padrão.
+O relatório HTML é gerado em `tests/reports/ui/index.html`; capturas de falhas ficam em `test-results/`. A suíte de UI verifica a interface com respostas simuladas; a persistência real pertence aos testes do backend.
 
 ### API
 

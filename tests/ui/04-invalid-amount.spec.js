@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./mock-api.js";
 
 // Entrada: Tentar cadastrar receita com valor vazio e, separadamente, com 0,00.
 // Resultado esperado: O valor é apontado como inválido; não há novo lançamento nem alteração do saldo.
@@ -10,22 +10,16 @@ function dataHoje() {
   return `${ano}-${mes}-${dia}`;
 }
 
-async function totalTransacoes(request) {
-  const resposta = await request.get("/api/v1/transactions?limit=1");
-  expect(resposta.ok()).toBeTruthy();
-  return (await resposta.json()).total;
-}
-
 for (const { caso, valor } of [
   { caso: "valor vazio", valor: "" },
   { caso: "valor zero", valor: "0,00" },
 ]) {
-  test(`UI-04/CT04 - Bloquear ${caso}`, async ({ page, request }) => {
+  test(`UI-04/CT04 - Bloquear ${caso}`, async ({ page, mockApi }) => {
     const data = dataHoje();
     await page.goto("/");
     await expect(page.locator("#total-balance")).not.toHaveText("—");
     const saldoInicial = await page.locator("#total-balance").innerText();
-    const totalInicial = await totalTransacoes(request);
+    const totalInicial = mockApi.transactions.length;
 
     await page.goto("/transactions.html");
     await page.locator("#create").click();
@@ -54,7 +48,7 @@ for (const { caso, valor } of [
     });
 
     await test.step("Verificar que saldo e histórico não mudaram", async () => {
-      expect(await totalTransacoes(request)).toBe(totalInicial);
+      expect(mockApi.transactions.length).toBe(totalInicial);
       await page.goto("/");
       await expect(page.locator("#total-balance")).toHaveText(saldoInicial);
     });

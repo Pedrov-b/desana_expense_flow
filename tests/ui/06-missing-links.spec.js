@@ -1,14 +1,12 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./mock-api.js";
 
 // Entrada: Informar R$ 100,00 e deixar conta e categoria sem seleção.
 // Resultado esperado: O formulário impede a gravação e nenhuma transação é criada.
 test("UI-06/CT12b - Bloquear transação sem vínculos", async ({
   page,
-  request,
+  mockApi,
 }) => {
-  const respostaInicial = await request.get("/api/v1/transactions?limit=1");
-  expect(respostaInicial.ok()).toBeTruthy();
-  const totalInicial = (await respostaInicial.json()).total;
+  const totalInicial = mockApi.transactions.length;
 
   await page.goto("/transactions.html");
   await page.locator("#create").click();
@@ -34,8 +32,6 @@ test("UI-06/CT12b - Bloquear transação sem vínculos", async ({
   });
 
   await test.step("Verificar que nenhuma transação foi criada", async () => {
-    const respostaFinal = await request.get("/api/v1/transactions?limit=1");
-    expect(respostaFinal.ok()).toBeTruthy();
-    expect((await respostaFinal.json()).total).toBe(totalInicial);
+    expect(mockApi.transactions.length).toBe(totalInicial);
   });
 });

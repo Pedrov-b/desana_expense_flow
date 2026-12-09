@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./mock-api.js";
 import { randomUUID } from "node:crypto";
 
 //Entrada: Saldo inicial registrado. Informar 2500,00, tipo INCOME, conta Bank Account, categoria Salary, data de hoje e nota “Salário Mensal”. Salvar.

@@ -21,6 +21,8 @@ local.properties
 node_modules/
 /test-results/
 /playwright-report/
+/tests/reports/ui/*
+!/tests/reports/ui/.gitkeep
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/

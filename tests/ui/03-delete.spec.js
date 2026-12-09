@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./mock-api.js";
 import { randomUUID } from "node:crypto";
 
 // Entrada: Preparar conta com R$ 100,00 e despesa identificável de R$ 45,50.

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./mock-api.js";
 import { randomUUID } from "node:crypto";
 
 // Entrada: Informar 45,50, tipo EXPENSE, conta Cash, categoria Food & Dining e data de ontem. Salvar.
