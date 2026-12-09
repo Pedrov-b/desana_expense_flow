@@ -1,0 +1,777 @@
+{
+  "info": {
+    "_postman_id": "a3b1c2d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+    "name": "ExpenseFlow API",
+    "description": "Suíte de testes automatizados da API REST do ExpenseFlow, desenvolvida para atender à responsabilidade de Pessoa 2. Mapeada para os casos de teste CT05 a CT11 e requisitos RF-02 a RF-04, conforme a matriz de rastreabilidade.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "bankAccountId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "cashAccountId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "defaultAccountId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "salaryCategoryId",
+      "value": "10",
+      "type": "string"
+    },
+    {
+      "key": "foodCategoryId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "currentDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "initialBankBalance",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "initialCashBalance",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "newAccountId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "uniqueAccountName",
+      "value": "Conta Pessoal-01",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Setup - Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Serviço está pronto (status: ok)\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"ok\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Verifica se o backend do ExpenseFlow está operacional e com banco de dados pronto."
+      },
+      "response": []
+    },
+    {
+      "name": "00 - Setup - Descobrir Contas Padrão",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Retornou lista de contas\", function () {",
+              "    pm.expect(jsonData.items).to.be.an(\"array\").that.is.not.empty;",
+              "});",
+              "var bank = jsonData.items.find(function(a) { return a.name === \"Bank Account\"; });",
+              "if (bank) {",
+              "    pm.collectionVariables.set(\"bankAccountId\", bank.id);",
+              "}",
+              "var cash = jsonData.items.find(function(a) { return a.name === \"Cash\"; });",
+              "if (cash) {",
+              "    pm.collectionVariables.set(\"cashAccountId\", cash.id);",
+              "}",
+              "var def = jsonData.items.find(function(a) { return a.isDefault === true; });",
+              "if (def) {",
+              "    pm.collectionVariables.set(\"defaultAccountId\", def.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts"]
+        },
+        "description": "Obtém as contas existentes para sincronizar os IDs das contas Bank Account, Cash e padrão."
+      },
+      "response": []
+    },
+    {
+      "name": "00 - Setup - Descobrir Categorias",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Retornou lista de categorias\", function () {",
+              "    pm.expect(jsonData.items).to.be.an(\"array\").that.is.not.empty;",
+              "});",
+              "var salary = jsonData.items.find(function(c) { return c.name === \"Salary\" && c.type === \"INCOME\"; });",
+              "if (salary) {",
+              "    pm.collectionVariables.set(\"salaryCategoryId\", salary.id);",
+              "}",
+              "var food = jsonData.items.find(function(c) { return c.name === \"Food & Dining\" && c.type === \"EXPENSE\"; });",
+              "if (food) {",
+              "    pm.collectionVariables.set(\"foodCategoryId\", food.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/categories",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "categories"]
+        },
+        "description": "Obtém as categorias para sincronizar os IDs de Salary (INCOME) e Food & Dining (EXPENSE)."
+      },
+      "response": []
+    },
+    {
+      "name": "API-01 / CT05 - Rejeitar três casas decimais",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "var today = new Date().toISOString().split('T')[0];",
+              "pm.collectionVariables.set(\"currentDate\", today);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Código do erro é VALIDATION_ERROR\", function () {",
+              "    pm.expect(jsonData.code).to.eql(\"VALIDATION_ERROR\");",
+              "});",
+              "pm.test(\"Contém fieldErrors com validação no campo amount\", function () {",
+              "    pm.expect(jsonData.fieldErrors).to.be.an(\"object\");",
+              "    pm.expect(jsonData.fieldErrors.amount).to.be.a(\"string\");",
+              "    pm.expect(jsonData.fieldErrors.amount).to.include(\"decimal\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"0.001\",\n  \"type\": \"INCOME\",\n  \"accountId\": {{bankAccountId}},\n  \"categoryId\": {{salaryCategoryId}},\n  \"date\": \"{{currentDate}}\",\n  \"note\": \"Salário Mensal\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "transactions"]
+        },
+        "description": "Caso CT05 / RF-02: Enviar amount com três casas decimais (\"0.001\"). A API deve rejeitar com HTTP 400 e VALIDATION_ERROR em amount."
+      },
+      "response": []
+    },
+    {
+      "name": "API-02 / CT06 - Rejeitar valor negativo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "var today = new Date().toISOString().split('T')[0];",
+              "pm.collectionVariables.set(\"currentDate\", today);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Código do erro é VALIDATION_ERROR\", function () {",
+              "    pm.expect(jsonData.code).to.eql(\"VALIDATION_ERROR\");",
+              "});",
+              "pm.test(\"Contém erro no campo amount\", function () {",
+              "    pm.expect(jsonData.fieldErrors).to.be.an(\"object\");",
+              "    pm.expect(jsonData.fieldErrors.amount).to.be.a(\"string\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"-0.01\",\n  \"type\": \"INCOME\",\n  \"accountId\": {{bankAccountId}},\n  \"categoryId\": {{salaryCategoryId}},\n  \"date\": \"{{currentDate}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "transactions"]
+        },
+        "description": "Caso CT06 / RF-02: Enviar valor negativo (\"-0.01\"). A API deve rejeitar com HTTP 400 e VALIDATION_ERROR em amount."
+      },
+      "response": []
+    },
+    {
+      "name": "API-03 / CT07 - Somar receita ao saldo (1. Consultar saldo inicial)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Conta possui saldo válido\", function () {",
+              "    pm.expect(jsonData.balance).to.be.a(\"string\");",
+              "});",
+              "pm.collectionVariables.set(\"initialBankBalance\", jsonData.balance);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{bankAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{bankAccountId}}"]
+        },
+        "description": "Consulta o saldo atual da conta Bank Account antes de adicionar a receita."
+      },
+      "response": []
+    },
+    {
+      "name": "API-03 / CT07 - Somar receita ao saldo (2. Cadastrar receita de 50.00)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "var today = new Date().toISOString().split('T')[0];",
+              "pm.collectionVariables.set(\"currentDate\", today);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Header Location está presente\", function () {",
+              "    pm.expect(pm.response.headers.has(\"Location\")).to.be.true;",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Corpo da transação criada está correto\", function () {",
+              "    pm.expect(jsonData.id).to.be.a(\"number\").and.to.be.above(0);",
+              "    pm.expect(jsonData.amount).to.eql(\"50.00\");",
+              "    pm.expect(jsonData.type).to.eql(\"INCOME\");",
+              "    pm.expect(String(jsonData.accountId)).to.eql(String(pm.collectionVariables.get(\"bankAccountId\")));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"50.00\",\n  \"type\": \"INCOME\",\n  \"accountId\": {{bankAccountId}},\n  \"categoryId\": {{salaryCategoryId}},\n  \"date\": \"{{currentDate}}\",\n  \"note\": \"Receita API-03\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "transactions"]
+        },
+        "description": "Caso CT07 / RF-03: Cadastra receita de R$ 50,00 na conta Bank Account."
+      },
+      "response": []
+    },
+    {
+      "name": "API-03 / CT07 - Somar receita ao saldo (3. Verificar saldo atualizado)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Saldo da conta aumentou exatamente R$ 50,00\", function () {",
+              "    var initial = parseFloat(pm.collectionVariables.get(\"initialBankBalance\"));",
+              "    var expected = (initial + 50.0).toFixed(2);",
+              "    pm.expect(jsonData.balance).to.eql(expected);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{bankAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{bankAccountId}}"]
+        },
+        "description": "Caso CT07 / RF-03: Verifica que o saldo da conta aumentou em R$ 50,00."
+      },
+      "response": []
+    },
+    {
+      "name": "API-04 / CT08 - Descontar despesa do saldo (1. Consultar saldo inicial)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Conta possui saldo válido\", function () {",
+              "    pm.expect(jsonData.balance).to.be.a(\"string\");",
+              "});",
+              "pm.collectionVariables.set(\"initialCashBalance\", jsonData.balance);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{cashAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{cashAccountId}}"]
+        },
+        "description": "Consulta o saldo atual da conta Cash antes de adicionar a despesa."
+      },
+      "response": []
+    },
+    {
+      "name": "API-04 / CT08 - Descontar despesa do saldo (2. Cadastrar despesa de 30.00)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "var today = new Date().toISOString().split('T')[0];",
+              "pm.collectionVariables.set(\"currentDate\", today);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Header Location está presente\", function () {",
+              "    pm.expect(pm.response.headers.has(\"Location\")).to.be.true;",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Corpo da transação criada está correto\", function () {",
+              "    pm.expect(jsonData.id).to.be.a(\"number\").and.to.be.above(0);",
+              "    pm.expect(jsonData.amount).to.eql(\"30.00\");",
+              "    pm.expect(jsonData.type).to.eql(\"EXPENSE\");",
+              "    pm.expect(String(jsonData.accountId)).to.eql(String(pm.collectionVariables.get(\"cashAccountId\")));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": \"30.00\",\n  \"type\": \"EXPENSE\",\n  \"accountId\": {{cashAccountId}},\n  \"categoryId\": {{foodCategoryId}},\n  \"date\": \"{{currentDate}}\",\n  \"note\": \"Despesa API-04\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "transactions"]
+        },
+        "description": "Caso CT08 / RF-03: Cadastra despesa de R$ 30,00 na conta Cash."
+      },
+      "response": []
+    },
+    {
+      "name": "API-04 / CT08 - Descontar despesa do saldo (3. Verificar saldo atualizado)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Saldo da conta diminuiu exatamente R$ 30,00\", function () {",
+              "    var initial = parseFloat(pm.collectionVariables.get(\"initialCashBalance\"));",
+              "    var expected = (initial - 30.0).toFixed(2);",
+              "    pm.expect(jsonData.balance).to.eql(expected);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{cashAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{cashAccountId}}"]
+        },
+        "description": "Caso CT08 / RF-03: Verifica que o saldo da conta Cash foi descontado em R$ 30,00."
+      },
+      "response": []
+    },
+    {
+      "name": "API-05 / CT09 - Cadastrar conta com saldo inicial (1. Criar conta)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "var suffix = Date.now().toString().slice(-4);",
+              "var name = \"Conta Pessoal-\" + suffix;",
+              "pm.collectionVariables.set(\"uniqueAccountName\", name);"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Header Location está presente\", function () {",
+              "    pm.expect(pm.response.headers.has(\"Location\")).to.be.true;",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Campos da conta criada coincidem\", function () {",
+              "    pm.expect(jsonData.id).to.be.a(\"number\").and.to.be.above(0);",
+              "    pm.expect(jsonData.name).to.eql(pm.collectionVariables.get(\"uniqueAccountName\"));",
+              "    pm.expect(jsonData.type).to.eql(\"CASH\");",
+              "    pm.expect(jsonData.openingBalance).to.eql(\"500.00\");",
+              "    pm.expect(jsonData.balance).to.eql(\"500.00\");",
+              "});",
+              "pm.collectionVariables.set(\"newAccountId\", jsonData.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{uniqueAccountName}}\",\n  \"type\": \"CASH\",\n  \"openingBalance\": \"500.00\",\n  \"icon\": \"C\",\n  \"color\": \"#336699\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts"]
+        },
+        "description": "Caso CT09 / RF-04: Cadastra uma conta com openingBalance de 500.00."
+      },
+      "response": []
+    },
+    {
+      "name": "API-05 / CT09 - Cadastrar conta com saldo inicial (2. Consultar conta criada)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Dados da conta cadastrada estão corretos\", function () {",
+              "    pm.expect(String(jsonData.id)).to.eql(String(pm.collectionVariables.get(\"newAccountId\")));",
+              "    pm.expect(jsonData.name).to.eql(pm.collectionVariables.get(\"uniqueAccountName\"));",
+              "    pm.expect(jsonData.type).to.eql(\"CASH\");",
+              "    pm.expect(jsonData.openingBalance).to.eql(\"500.00\");",
+              "    pm.expect(jsonData.balance).to.eql(\"500.00\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{newAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{newAccountId}}"]
+        },
+        "description": "Caso CT09 / RF-04: Consulta o ID da conta criada e confirma os dados persistidos."
+      },
+      "response": []
+    },
+    {
+      "name": "API-06 / CT10 - Rejeitar conta sem nome (1. Nome vazio)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Código do erro é VALIDATION_ERROR\", function () {",
+              "    pm.expect(jsonData.code).to.eql(\"VALIDATION_ERROR\");",
+              "});",
+              "pm.test(\"Erro aponta o campo name\", function () {",
+              "    pm.expect(jsonData.fieldErrors).to.be.an(\"object\");",
+              "    pm.expect(jsonData.fieldErrors.name).to.be.a(\"string\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"type\": \"CASH\",\n  \"icon\": \"C\",\n  \"color\": \"#336699\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts"]
+        },
+        "description": "Caso CT10 / RF-04: Tentativa de criação de conta com nome vazio. Deve retornar HTTP 400 com VALIDATION_ERROR em name."
+      },
+      "response": []
+    },
+    {
+      "name": "API-06 / CT10 - Rejeitar conta sem nome (2. Nome com três espaços)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Código do erro é VALIDATION_ERROR\", function () {",
+              "    pm.expect(jsonData.code).to.eql(\"VALIDATION_ERROR\");",
+              "});",
+              "pm.test(\"Erro aponta o campo name\", function () {",
+              "    pm.expect(jsonData.fieldErrors).to.be.an(\"object\");",
+              "    pm.expect(jsonData.fieldErrors.name).to.be.a(\"string\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"   \",\n  \"type\": \"CASH\",\n  \"icon\": \"C\",\n  \"color\": \"#336699\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts"]
+        },
+        "description": "Caso CT10 / RF-04: Tentativa de criação de conta com nome composto apenas por espaços. Deve retornar HTTP 400 com VALIDATION_ERROR em name."
+      },
+      "response": []
+    },
+    {
+      "name": "API-07 / CT11 - Proteger conta padrão (1. Tentar excluir conta padrão)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 409 Conflict\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Código do erro é CONFLICT\", function () {",
+              "    pm.expect(jsonData.code).to.eql(\"CONFLICT\");",
+              "    pm.expect(jsonData.message).to.include(\"padrão\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{defaultAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{defaultAccountId}}"]
+        },
+        "description": "Caso CT11 / RF-04: Tentar excluir conta padrão (isDefault: true). A API deve bloquear com HTTP 409 e código CONFLICT."
+      },
+      "response": []
+    },
+    {
+      "name": "API-07 / CT11 - Proteger conta padrão (2. Confirmar persistência da conta)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code é 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Conta padrão continua cadastrada\", function () {",
+              "    pm.expect(String(jsonData.id)).to.eql(String(pm.collectionVariables.get(\"defaultAccountId\")));",
+              "    pm.expect(jsonData.isDefault).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/accounts/{{defaultAccountId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "accounts", "{{defaultAccountId}}"]
+        },
+        "description": "Caso CT11 / RF-04: Confirma que após a tentativa de exclusão a conta padrão continua intacta no banco."
+      },
+      "response": []
+    }
+  ]
+}

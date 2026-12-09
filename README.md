@@ -37,7 +37,7 @@ A URL base padrão é `http://127.0.0.1:8080`.
 
 ## Testes automatizados
 
-Os testes de interface estão implementados. A seção de API e a tabela de resultados ainda aguardam o registro da respectiva execução.
+Os testes de interface e de API estão implementados.
 
 ### Interface (UI)
 
@@ -63,19 +63,21 @@ O relatório HTML é gerado em `tests/reports/ui/index.html`; capturas de falhas
 
 ### API
 
-A suíte deve cobrir pelo menos cinco operações, verificar status e corpo das respostas e incluir ao menos um cenário de erro.
+A suíte cobre sete operações mapeadas na matriz de rastreabilidade, verificando status HTTP, headers, contratos de corpo de resposta e cenários negativos.
 
-- Ferramenta e versão: **[PREENCHER — Pessoa 2]**
-- Pré-requisitos adicionais: **[PREENCHER]**
-- Instalação das dependências: **[PREENCHER — comando]**
+- Ferramenta e versão: **Postman (Coleção v2.1.0) executada via Newman CLI v6.2.3**
+- Pré-requisitos adicionais: **Node.js e npm** (o projeto compartilha os mesmos pré-requisitos da suíte UI)
+- Instalação das dependências: `npm install` (instala localmente o `newman` e o `newman-reporter-htmlextra`)
 - Comando de execução, a partir da raiz do repositório:
 
 ```text
-[PREENCHER — comando da suíte de API]
+npm run test:api
 ```
 
-- Operações e identificadores dos testes: **[PREENCHER]**
-- Relatório ou evidência gerada em: `tests/reports/api/` — **[PREENCHER nome e formato]**
+*(Opcional: o comando `npm run test:api:cli` executa os testes e exibe apenas os resultados no terminal).*
+
+- Operações e identificadores dos testes: **CT05 a CT11** (API-01 a API-07), cobrindo as operações de POST e GET para `/transactions` e `/accounts`, além de DELETE para exclusão de conta e cenários de validação negativa (HTTP 400 e 409). A suíte engloba 17 requisições com 41 asserções.
+- Relatório ou evidência gerada em: `tests/reports/api/` — **report.html** (HTML dinâmico contendo dados trafegados e os resultados das asserções).
 
 ### Resultados da execução
 
@@ -84,7 +86,7 @@ Após executar cada suíte conforme estas instruções, registre a data, o coman
 | Suíte | Data        | Resultado (aprovados/falhos/ignorados) | Evidência                       |
 | :---- | :---------- | :------------------------------------- | :------------------------------ |
 | UI    | [PREENCHER] | [PREENCHER]                            | `tests/reports/ui/[PREENCHER]`  |
-| API   | [PREENCHER] | [PREENCHER]                            | `tests/reports/api/[PREENCHER]` |
+| API   | 09/12/2026  | 17 aprovados / 0 falhos / 0 ignorados  | `tests/reports/api/report.html` |
 
 ## Organização dos arquivos
 
