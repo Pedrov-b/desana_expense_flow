@@ -34,19 +34,19 @@ jobs:
       - name: Instalar dependências do Node.js
         run: npm ci
 
-      - name: Instalar Playwright Browsers
+      - name: Instalar navegadores do Playwright
         run: npx playwright install --with-deps
 
-      - name: Iniciar backend em background para testes de API
+      - name: Executar testes de interface
+        run: npx playwright test
+
+      - name: Iniciar backend para testes de API
         run: |
           ./gradlew -PwebOnly :backend:run &
-          npx wait-on http://127.0.0.1:8080/health --timeout 60000
+          npx wait-on --verbose http-get://127.0.0.1:8080/health --timeout 60000
 
       - name: Executar testes de API (Newman)
         run: npm run test:api
-
-      - name: Executar testes UI do Playwright
-        run: npx playwright test
 
       - name: Publicar relatórios (UI e API)
         if: ${{ !cancelled() }}
